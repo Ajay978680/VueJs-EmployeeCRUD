@@ -1,26 +1,66 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <div class="container">
+    <h1 id="head">EmployeeTable</h1>
+    <employee-form @add:employee="addEmployee"/>
+    <employee-table :employees="employees" @delete:employee="deleteEmployee"/>
+  </div>
+ 
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import EmployeeForm from './components/EmployeeForm.vue'
+import EmployeeTable from './components/EmployeeTable.vue'
+
 
 export default {
   name: 'App',
   components: {
-    HelloWorld
+    EmployeeTable,
+    EmployeeForm
+  },
+  data(){
+    return{
+      employees:[]
+    }
+  },
+  mounted(){
+    const saved = localStorage.getItem('employees');
+    if(saved){
+      this.employees = JSON.parse(saved);
+    } else {
+      this.employees = [
+        {
+          id:1,
+          name:'Ajay',
+          email:'ajay@gmail.com'
+        },
+        {
+          id:2,
+          name:'bharath',
+          email:'bharath@gmail.com'
+        },
+      ];
+      this.saveEmployees();
+    }
+  },
+  methods:{
+    addEmployee(employee){
+      const lastId = this.employees.length>0 ? this.employees[this.employees.length-1].id : 0;
+      const id = lastId+1;
+      const newEmployee = {...employee,id:id}
+      this.employees = [...this.employees, newEmployee];
+      this.saveEmployees();
+    },
+    saveEmployees(){
+      localStorage.setItem('employees', JSON.stringify(this.employees));
+    }
   }
 }
 </script>
 
 <style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
+  .container{
+    max-width: 680px;
+    align-items: center;
+  }
 </style>
